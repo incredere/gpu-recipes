@@ -129,7 +129,7 @@ export CLUSTER_REGION=<REGION_of_your_cluster>
 export CLUSTER_NAME=<YOUR_GKE_CLUSTER_NAME>
 export KUEUE_NAME=<YOUR_KUEUE_NAME>
 export GCS_BUCKET=<your-gcs-bucket-for-logs>
-export TRTLLM_VERSION=1.2.0rc2
+export TRTLLM_VERSION=1.3.0rc5
 
 # Set the project for gcloud commands
 gcloud config set project $PROJECT_ID
@@ -201,7 +201,9 @@ This recipe supports the following models. You can easily swap between them by c
 
 | Model Name | Hugging Face ID | Configuration File | Release Name Suffix |
 | :--- | :--- | :--- | :--- |
-| **DeepSeek-R1 671B** | `nvidia/DeepSeek-R1-NVFP4-v2` | `deepseek-r1-nvfp4.yaml` | `deepseek-r1-model` |
+| **DeepSeek-R1 671B** | `nvidia/DeepSeek-R1-NVFP4-v2` | `deepseek-r1-nvfp4.yaml` | `deepseek-r1` |
+| **Llama 3.1 405B NVFP4** | `nvidia/Llama-3.1-405B-Instruct-NVFP4` | `llama-3.1-405b.yaml` | `llama-3-1-405b-nvfp4` |
+| **Llama 3.1 405B FP8** | `meta-llama/Llama-3.1-405B-Instruct-FP8` | `llama-3.1-405b.yaml` | `llama-3-1-405b-fp8` |
 | **Llama 3.1 70B** | `meta-llama/Llama-3.1-70B-Instruct` | `llama-3.1-70b.yaml` | `llama-3-1-70b` |
 | **Llama 3.1 8B** | `meta-llama/Llama-3.1-8B-Instruct` | `llama-3.1-8b.yaml` | `llama-3-1-8b` |
 | **Qwen 3 32B** | `Qwen/Qwen3-32B` | `qwen3-32b.yaml` | `qwen3-32b` |
@@ -223,10 +225,10 @@ The recipe uses [`trtllm-bench`](https://github.com/NVIDIA/TensorRT-LLM/blob/mai
 1.  **Configure model-specific variables.** Choose a model from the [table above](#supported-models) and set the variables:
 
     ```bash
-    # Example for Llama 3.1 70B
-    export HF_MODEL_ID="meta-llama/Llama-3.1-70B-Instruct"
-    export CONFIG_FILE="llama-3.1-70b.yaml"
-    export RELEASE_NAME="$USER-serving-llama-3-1-70b"
+    # Example for DeepSeek-R1 NVFP4
+    export HF_MODEL_ID="nvidia/DeepSeek-R1-NVFP4-v2"
+    export CONFIG_FILE="deepseek-r1-nvfp4.yaml"
+    export RELEASE_NAME="$USER-serving-deepseek-r1"
     ```
 
 2.  **Install the helm chart:**
@@ -258,7 +260,7 @@ The recipe uses [`trtllm-bench`](https://github.com/NVIDIA/TensorRT-LLM/blob/mai
 
 [Back to Top](#table-of-contents)
 
-After the model is deployed via Helm as described in the sections [above](#run-the-recipe), use the following steps to monitor the deployment and interact with the model. Replace `<deployment-name>` and `<service-name>` with the appropriate names from the model-specific deployment instructions (e.g., `$USER-serving-deepseek-r1-model` and `$USER-serving-deepseek-r1-model-svc`).
+After the model is deployed via Helm as described in the sections [above](#run-the-recipe), use the following steps to monitor the deployment and interact with the model. Replace `<deployment-name>` and `<service-name>` with the appropriate names from the model-specific deployment instructions (e.g., `$USER-serving-deepseek-r1` and `$USER-serving-deepseek-r1-svc`).
 
 
 <a name="check-status"></a>
@@ -268,7 +270,7 @@ Check the status of your deployment. Replace the name if you deployed a differen
 
 ```bash
 # Example for DeepSeek-R1 671B
-kubectl get deployment/$USER-serving-deepseek-r1-model
+kubectl get deployment/$USER-serving-deepseek-r1
 ```
 
 Wait until the `READY` column shows `1/1`. If it shows `0/1`, the pod is still starting up.
@@ -282,7 +284,7 @@ Wait until the `READY` column shows `1/1`. If it shows `0/1`, the pod is still s
 To see the logs from the TRTLLM server (useful for debugging), use the `-f` flag to follow the log stream:
 
 ```bash
-kubectl logs -f deployment/$USER-serving-deepseek-r1-model
+kubectl logs -f deployment/$USER-serving-deepseek-r1
 ```
 
 You should see logs indicating preparing the model, and then running the throughput benchmark test, similar to this:
